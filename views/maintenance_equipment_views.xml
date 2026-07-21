@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="hr_equipment_view_form_inherit_assets" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.inherit.assets</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <field name="has_active_issue" invisible="1"/>
+                    <button name="action_open_issue_wizard" type="object"
+                            string="Issue" class="btn-primary"
+                            invisible="has_active_issue"/>
+                    <button name="action_return_equipment" type="object"
+                            string="Return"
+                            invisible="not has_active_issue"/>
+                </header>
+            </xpath>
+            <xpath expr="//field[@name='equipment_assign_to']" position="attributes">
+                <attribute name="readonly">has_active_issue</attribute>
+            </xpath>
+            <xpath expr="//field[@name='employee_id']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='department_id']" position="attributes">
+                <attribute name="readonly">has_active_issue</attribute>
+            </xpath>
+            <xpath expr="//field[@name='employee_id']" position="after">
+                <field name="days_on_issue" invisible="not has_active_issue"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Issue History" name="issue_history">
+                    <field name="issue_ids" readonly="1">
+                        <list>
+                            <field name="employee_id"/>
+                            <field name="issue_date"/>
+                            <field name="return_date"/>
+                            <field name="days_in_use"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

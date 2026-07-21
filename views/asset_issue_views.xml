@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_asset_issue_list" model="ir.ui.view">
+        <field name="name">asset.issue.list</field>
+        <field name="model">asset.issue</field>
+        <field name="arch" type="xml">
+            <list string="Issue History">
+                <field name="equipment_id"/>
+                <field name="employee_id"/>
+                <field name="issue_date"/>
+                <field name="return_date"/>
+                <field name="days_in_use"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_asset_issue_form" model="ir.ui.view">
+        <field name="name">asset.issue.form</field>
+        <field name="model">asset.issue</field>
+        <field name="arch" type="xml">
+            <form string="Issue Record">
+                <sheet>
+                    <group>
+                        <field name="equipment_id" readonly="1"/>
+                        <field name="employee_id" readonly="1"/>
+                        <field name="issue_date" readonly="1"/>
+                        <field name="return_date" readonly="1"/>
+                        <field name="days_in_use"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_asset_issue_kanban" model="ir.ui.view">
+        <field name="name">asset.issue.kanban</field>
+        <field name="model">asset.issue</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="employee_id">
+                <field name="equipment_id"/>
+                <field name="employee_id"/>
+                <field name="issue_date"/>
+                <field name="return_date"/>
+                <field name="days_in_use"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="equipment_id" class="fw-bold"/>
+                        <field name="employee_id"/>
+                        <div>
+                            <field name="issue_date"/>
+                            <t t-if="record.return_date.raw_value">
+                                → <field name="return_date"/>
+                            </t>
+                        </div>
+                        <div><field name="days_in_use"/> days</div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_asset_issue_search" model="ir.ui.view">
+        <field name="name">asset.issue.search</field>
+        <field name="model">asset.issue</field>
+        <field name="arch" type="xml">
+            <search string="Issue History">
+                <field name="equipment_id"/>
+                <field name="employee_id"/>
+                <filter string="Active" name="filter_active"
+                        domain="[('return_date', '=', False)]"/>
+                <filter string="Returned" name="filter_returned"
+                        domain="[('return_date', '!=', False)]"/>
+                <group>
+                    <filter string="Equipment" name="group_equipment"
+                            context="{'group_by': 'equipment_id'}"/>
+                    <filter string="Employee" name="group_employee"
+                            context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_asset_issue" model="ir.actions.act_window">
+        <field name="name">Issue History</field>
+        <field name="res_model">asset.issue</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_asset_issue_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+    </record>
+
+    <menuitem id="menu_asset_issue_history"
+              name="Issue History"
+              parent="maintenance.menu_maintenance_title"
+              action="action_asset_issue"
+              sequence="25"/>
+
+</odoo>
